@@ -1,91 +1,112 @@
 <!DOCTYPE html>
 <html lang="fr"><head><meta charset="utf-8"><title>EduConnect</title>
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <style>
-:root{--bg:#f6f7fb;--card:#fff;--tx:#1d2433;--mu:#667085;--ac:#4f46e5;--bd:#e4e7ee}
-@media(prefers-color-scheme:dark){:root{--bg:#12141c;--card:#1c1f2b;--tx:#eef0f6;--mu:#9aa3b5;--ac:#818cf8;--bd:#2c3040}}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.5 system-ui,sans-serif;display:flex;min-height:100vh;align-items:center;justify-content:center;padding:16px}
-.card{background:var(--card);border:1px solid var(--bd);border-radius:16px;padding:20px;width:100%;max-width:400px}
-h1{margin:0 0 4px;font-size:22px}p{color:var(--mu);font-size:14px;margin:4px 0 12px}
-input{width:100%;padding:12px;border:1px solid var(--bd);border-radius:10px;background:var(--bg);color:var(--tx);font:inherit;margin-bottom:10px}
-button{width:100%;background:var(--ac);color:#fff;border:0;border-radius:10px;padding:12px;font:inherit;font-weight:600;cursor:pointer}
-button.l{background:none;color:var(--ac);font-weight:500;padding:8px}
-#msg{min-height:22px;font-size:14px;margin:6px 0}.err{color:#e11d48}.ok{color:#0f9d58}.hide{display:none}
-</style></head><body>
-<div class="card">
- <h1>🎓 EduConnect</h1>
- <div id="auth">
-  <p id="sub">Connectez-vous pour continuer.</p>
-  <input id="name" class="hide" placeholder="Prénom ou pseudo" autocomplete="nickname">
-  <input id="email" type="email" placeholder="Adresse e-mail" autocomplete="email">
-  <input id="pw" type="password" placeholder="Mot de passe (6 caractères minimum)" autocomplete="current-password">
-  <label id="agree" class="hide" style="font-size:13px;display:none"><input type="checkbox" id="chk" style="width:auto;margin-right:6px">J’ai 15 ans ou plus, ou j’ai l’accord d’un parent ou de mon école, et j’accepte les règles d’utilisation.</label>
-  <div id="msg"></div>
-  <button id="go">Se connecter</button>
-  <button class="l" id="sw">Pas de compte ? Créer un compte</button>
-  <button class="l" id="rs">Mot de passe oublié ?</button>
- </div>
- <div id="home" class="hide">
-  <p id="who"></p><p id="ver"></p>
-  <p>✅ Connexion réussie. L’étape suivante ajoutera la base de données et les fonctions de l’application.</p>
-  <button id="out">Se déconnecter</button>
- </div>
-</div>
-<script type="module">
-import {initializeApp} from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
-import {getAuth,createUserWithEmailAndPassword,signInWithEmailAndPassword,signOut,onAuthStateChanged,sendPasswordResetEmail,sendEmailVerification,updateProfile} from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
-
-/* Configuration du projet educonnect-f3a79 */
-const firebaseConfig = {
-  apiKey: "AIzaSyDFUJjqy6PVKrQ0akzYG3f8f8C2WHqiiV4",
-  authDomain: "educonnect-f3a79.firebaseapp.com",
-  projectId: "educonnect-f3a79",
-  storageBucket: "educonnect-f3a79.firebasestorage.app",
-  messagingSenderId: "995071946292",
-  appId: "1:995071946292:web:09f4fc7e7f3e4c0ec86461"
-};
-
-const auth = getAuth(initializeApp(firebaseConfig));
-const $ = id => document.getElementById(id);
-let signup = false;
-const say = (t, ok) => { $('msg').textContent = t; $('msg').className = ok ? 'ok' : 'err'; };
-const E = {
-  'auth/invalid-email':'Adresse e-mail invalide.','auth/missing-password':'Entrez un mot de passe.',
-  'auth/weak-password':'Mot de passe trop court (6 caractères minimum).','auth/email-already-in-use':'Cette adresse a déjà un compte.',
-  'auth/invalid-credential':'E-mail ou mot de passe incorrect.','auth/user-not-found':'Aucun compte avec cette adresse.',
-  'auth/too-many-requests':'Trop d’essais. Réessayez plus tard.','auth/network-request-failed':'Problème de connexion Internet.'
-};
-const fail = e => say(E[e.code] || 'Erreur : ' + (e.code || e.message));
-
-function mode(s) {
-  signup = s;
-  $('name').classList.toggle('hide', !s); $('agree').style.display = s ? 'block' : 'none';
-  $('go').textContent = s ? 'Créer mon compte' : 'Se connecter';
-  $('sw').textContent = s ? 'J’ai déjà un compte' : 'Pas de compte ? Créer un compte';
-  $('sub').textContent = s ? 'Créez votre compte EduConnect.' : 'Connectez-vous pour continuer.';
-  $('pw').autocomplete = s ? 'new-password' : 'current-password'; say('');
-}
-$('sw').onclick = () => mode(!signup);
-
-$('go').onclick = async () => {
-  const email = $('email').value.trim(), pw = $('pw').value;
-  try {
-    if (signup) {
-      if (!$('chk').checked) return say('Veuillez accepter les règles d’utilisation.');
-      const c = await createUserWithEmailAndPassword(auth, email, pw);
-      await updateProfile(c.user, {displayName: $('name').value.trim() || 'Utilisateur'});
-      await sendEmailVerification(c.user);
-    } else await signInWithEmailAndPassword(auth, email, pw);
-  } catch (e) { fail(e); }
-};
-$('rs').onclick = async () => {
-  const email = $('email').value.trim(); if (!email) return say('Entrez d’abord votre e-mail.');
-  try { await sendPasswordResetEmail(auth, email); say('E-mail de réinitialisation envoyé.', true); } catch (e) { fail(e); }
-};
-$('out').onclick = () => signOut(auth);
-
-onAuthStateChanged(auth, u => {
-  $('auth').classList.toggle('hide', !!u); $('home').classList.toggle('hide', !u);
-  if (u) { $('who').textContent = 'Bonjour ' + (u.displayName || u.email) + ' 👋'; $('ver').textContent = u.emailVerified ? '' : '📧 Un e-mail de confirmation vous a été envoyé : vérifiez votre boîte de réception.'; }
-});
-</script></body></html>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);--bg:#f6f7fb;--card:#fff;--tx:#1d2433;--mu:#667085;--ac:#4f46e5;--ac2:#e0e7ff;--bd:#e4e7ee}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#12141c;--card:#1c1f2b;--tx:#eef0f6;--mu:#9aa3b5;--ac:#818cf8;--ac2:#2a2d4a;--bd:#2c3040}}
+*{box-sizing:border-box}html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.5 system-ui,-apple-system,Segoe UI,sans-serif;padding-bottom:76px}
+header{padding:16px 16px 4px}h1{margin:0;font-size:22px}header p{margin:2px 0 0;color:var(--mu);font-size:14px}
+main{padding:12px 16px;max-width:680px;margin:auto}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:14px;margin-bottom:12px}
+input,textarea,select{width:100%;padding:11px;border:1px solid var(--bd);border-radius:10px;background:var(--bg);color:var(--tx);font:inherit;margin-bottom:8px}
+button{background:var(--ac);color:#fff;border:0;border-radius:10px;padding:10px 14px;font:inherit;font-weight:600;cursor:pointer}
+button.s{background:var(--ac2);color:var(--ac)}button.x{background:none;color:var(--mu);padding:4px 8px}
+nav{position:fixed;bottom:0;left:0;right:0;display:flex;background:var(--card);border-top:1px solid var(--bd);padding:6px 4px calc(6px + env(safe-area-inset-bottom,0px))}
+nav button{flex:1;background:none;color:var(--mu);font-size:12px;padding:6px 2px}nav button.on{color:var(--ac)}nav span{display:block;font-size:20px}
+.tag{display:inline-block;background:var(--ac2);color:var(--ac);border-radius:20px;padding:2px 10px;font-size:12px;font-weight:600}
+.mu{color:var(--mu);font-size:13px}.row{display:flex;gap:8px;align-items:center}.row>*{flex:1}
+.chips{display:flex;gap:6px;overflow-x:auto;margin-bottom:10px;padding-bottom:4px}.chips button{white-space:nowrap;flex:none}
+.big{font-size:54px;font-weight:700;text-align:center;font-variant-numeric:tabular-nums;margin:6px 0}
+.msg{white-space:pre-wrap}.me{background:var(--ac2)}
+.done{text-decoration:line-through;color:var(--mu)}a{color:var(--ac)}.hide{display:none}
+nav{overflow-x:auto}nav button{min-width:66px}
+#t-ai{padding-bottom:280px}#aibar{position:fixed;left:0;right:0;bottom:calc(68px + env(safe-area-inset-bottom,0px));max-width:680px;margin:0 auto;z-index:5;border-radius:16px 16px 0 0;box-shadow:0 -4px 14px rgba(0,0,0,.12);padding:10px 12px}#aibar textarea{margin-bottom:6px}#aibar .chips{margin-bottom:6px}#aibar>button{width:100%}
+:root[data-theme=dark]{--bg:#12141c;--card:#1c1f2b;--tx:#eef0f6;--mu:#9aa3b5;--ac:#818cf8;--ac2:#2a2d4a;--bd:#2c3040}
+body.out header,body.out main,body.out nav{display:none}body:not(.out) #gate{display:none}#gate{padding:16px}
+</style></head><body class="out">
+<div id="gate"><div class="card" style="max-width:400px;margin:40px auto 0">
+ <h1 style="margin:0 0 4px;font-size:22px">🎓 EduConnect</h1>
+ <p class="mu" id="gsub">Connectez-vous pour continuer.</p>
+ <input id="gname" class="hide" placeholder="Prénom ou pseudo" autocomplete="nickname">
+ <select id="grole" class="hide"><option>Élève</option><option>Étudiant</option><option>Professeur</option></select>
+ <input id="gemail" type="email" placeholder="Adresse e-mail" autocomplete="email">
+ <input id="gpw" type="password" placeholder="Mot de passe (6 caractères minimum)" autocomplete="current-password">
+ <label id="gagree" style="display:none;font-size:13px;margin-bottom:8px"><input type="checkbox" id="gchk" style="width:auto;margin-right:6px">J’ai 15 ans ou plus, ou j’ai l’accord d’un parent ou de mon école, et j’accepte les règles d’utilisation.</label>
+ <div id="gmsg" style="min-height:22px;font-size:14px;margin:6px 0;color:#e11d48"></div>
+ <button id="ggo">Se connecter</button>
+ <button class="x" id="gsw" style="width:100%">Pas de compte ? Créer un compte</button>
+ <button class="x" id="grs" style="width:100%">Mot de passe oublié ?</button>
+</div></div>
+<header style="position:relative"><button class="x" onclick="show('set')" style="position:absolute;right:12px;top:14px;font-size:24px" aria-label="Paramètres">⚙️</button><h1>🎓 EduConnect</h1><p>Rechercher, apprendre, se divertir, entreprendre</p></header>
+<main>
+<section id="t-ideas">
+ <div class="card"><input id="nm" placeholder="Votre prénom"><select id="role"><option>Élève</option><option>Étudiant</option><option>Professeur</option></select>
+ <textarea id="tx" rows="3" placeholder="Partagez une idée, une question, une astuce…"></textarea><button onclick="postIdea()">Publier</button>
+ <p class="mu" id="mode"></p></div><div id="feed"></div>
+</section>
+<section id="t-chat" class="hide">
+ <div class="card"><b>✨ Statuts (24 h)</b>
+ <div class="chips" id="sts" style="margin-top:8px"></div>
+ <input id="stx" maxlength="120" placeholder="Votre statut du jour…">
+ <div class="row" style="margin-bottom:8px"><div id="sc" style="display:flex;gap:8px;flex:3"></div><button onclick="postSts()" style="flex:2">Publier</button></div>
+ <p class="mu" id="smode"></p></div>
+ <div class="chips" id="gl"></div>
+ <div class="row" style="margin-bottom:8px"><input id="ng" placeholder="Nouveau groupe (ex. Classe 3B)" style="margin:0;flex:3"><button class="s" onclick="newGroup()" style="flex:1">Créer</button></div>
+ <div id="cm" style="max-height:50vh;overflow-y:auto"></div>
+ <div class="chips" id="em"></div>
+ <div class="row"><input id="ci" placeholder="Votre message…" onkeydown="if(event.key==='Enter')sendChat()" style="margin:0;flex:4"><button onclick="sendChat()" style="flex:1">➤</button></div>
+ <p class="mu" id="cmode"></p><p class="mu">Soyez respectueux et ne partagez pas d’informations personnelles (adresse, téléphone, mot de passe).</p>
+</section>
+<section id="t-ai" class="hide">
+ <div class="card"><div class="chips"><button class="s" onclick="ask('Résume ce texte en 5 points clés :\n')">Résumer</button><button class="s" onclick="ask('Explique simplement : ')">Expliquer</button><button class="s" onclick="ask('Crée 5 questions de quiz sur : ')">Quiz</button></div>
+ <textarea id="q" rows="4" placeholder="Posez votre question ou collez un texte…"></textarea><button onclick="send()">Demander à l’IA</button></div>
+ <div id="chat"></div>
+</section>
+<section id="t-plan" class="hide">
+ <div class="card"><div class="mu" id="pm">Concentration</div><div class="big" id="clk">25:00</div>
+ <div class="row"><button onclick="startT(25)">Étude 25 min</button><button class="s" onclick="startT(5)">Pause 5</button><button class="s" onclick="resetT()">Stop</button></div>
+ <p class="mu" id="cnt"></p></div>
+ <div class="card"><div class="row"><input id="tk" placeholder="Nouvelle tâche" style="flex:3"><input id="td" type="date" style="flex:2"></div><button onclick="addTask()">Ajouter</button></div>
+ <div id="tasks"></div>
+</section>
+<section id="t-search" class="hide">
+ <div class="card"><h3 style="margin:0 0 8px">🔎 Recherche académique</h3>
+ <input id="sq" placeholder="Sujet, titre, auteur…" oninput="setLinks()" onkeyup="setLinks()">
+ <div class="row"><a id="lsch" href="https://scholar.google.com" target="_blank" rel="noopener" style="text-decoration:none"><button style="width:100%">Google Scholar</button></a><a id="lbk" href="https://books.google.com" target="_blank" rel="noopener" style="text-decoration:none"><button style="width:100%">Google Books</button></a></div>
+ <p class="mu">Tapez votre sujet puis choisissez Scholar (articles scientifiques) ou Books (livres). Les résultats s’ouvrent dans un nouvel onglet.</p></div>
+ <div class="card"><b>Google Scholar</b><p class="mu">Articles, thèses et publications. Astuces : « Cité par » pour trouver des travaux liés, « Citer » pour copier la référence, et les alertes pour suivre un sujet.</p></div>
+ <div class="card"><b>Google Books</b><p class="mu">Livres, extraits et aperçus. Astuces : filtrez par « Livres gratuits » ou « Texte intégral » pour lire sans payer.</p></div>
+ <div class="card"><b>Demander à l’IA</b><p class="mu">Besoin de mots-clés ?</p><button class="s" onclick="show('ai');ask('Propose 8 mots-clés et 3 requêtes de recherche pour Google Scholar sur le sujet : '+$('sq').value)">Trouver des mots-clés</button></div>
+</section>
+<section id="t-conn" class="hide">
+ <div class="card"><h3 style="margin:0 0 8px">🔗 Connecter à d’autres applications</h3>
+ <textarea id="cn" rows="2" placeholder="Tapez votre recherche ou votre texte…" oninput="setConn()" onkeyup="setConn()"></textarea>
+ <p class="mu">Touchez une application : elle s’ouvre avec votre texte déjà rempli quand elle le permet.</p>
+ <div class="row"><button class="s" onclick="shareIt()">📤 Partager…</button><button class="s" onclick="copyIt()" id="cpb">📋 Copier</button></div></div>
+ <div id="cgrid"></div>
+ <div class="card mu">ℹ️ Ce sont des raccourcis. Une synchronisation automatique en temps réel entre applications demandera une version avec comptes et serveur (Firebase ou Supabase) et les services des autres applications.</div>
+</section>
+<section id="t-set" class="hide">
+ <div class="card"><h3 style="margin:0 0 8px">👤 Mon profil</h3>
+ <input id="pn" placeholder="Prénom ou pseudo">
+ <select id="pr"><option>Élève</option><option>Étudiant</option><option>Professeur</option></select>
+ <select id="pl"><option value="">Niveau</option><option>Primaire</option><option>Collège</option><option>Lycée</option><option>Université</option><option>Formation professionnelle</option><option>Enseignant</option></select>
+ <input id="ps" placeholder="École, université ou classe (facultatif)">
+ <div class="mu" style="margin-bottom:6px">Centres d’intérêt</div><div id="pi"></div></div>
+ <div class="card"><h3 style="margin:0 0 8px">⚙️ Préférences</h3>
+ <div class="mu">Objectif d’étude : sessions de 25 min par jour</div><input id="pg" type="number" min="1" max="12" value="4">
+ <div class="mu">Apparence</div><select id="pt"><option value="auto">Automatique</option><option value="light">Clair</option><option value="dark">Sombre</option></select>
+ <button onclick="saveProf()">Enregistrer</button> <span class="mu" id="pmsg"></span></div>
+ <div class="card"><h3 style="margin:0 0 8px">📊 Mes statistiques</h3><div id="pst"></div></div>
+ <div class="card"><p class="mu">🔒 Votre profil est enregistré sur cet appareil uniquement. L’inscription avec e-mail et mot de passe, et la synchronisation entre appareils, demandent un serveur (Firebase ou Supabase).</p><button class="s" onclick="window.logout()" style="margin-right:8px">Se déconnecter</button><button class="s" id="rst" onclick="resetAll()">Effacer mes données locales</button></div>
+</section>
+<section id="t-lib" class="hide">
+ <input id="ls" placeholder="🔍 Rechercher dans la bibliothèque…" oninput="renderLib()">
+ <div class="chips" id="cats"></div><div id="lib"></div>
+</section>
+</main>
+<div id="toast" style="position:fixed;left:16px;right:16px;bottom:88px;background:var(--tx);color:var(--bg);padding:10px 14px;border-radius:12px;display:none;z-index:9;text-align:center"></div>
+<nav id="nav"></nav>
+<script type="module" src="auth.js"></script></body></html>
+ 

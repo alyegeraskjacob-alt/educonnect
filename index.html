@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><title>EduConnect</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+:root{--bg:#f6f7fb;--card:#fff;--tx:#1d2433;--mu:#667085;--ac:#4f46e5;--bd:#e4e7ee}
+@media(prefers-color-scheme:dark){:root{--bg:#12141c;--card:#1c1f2b;--tx:#eef0f6;--mu:#9aa3b5;--ac:#818cf8;--bd:#2c3040}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.5 system-ui,sans-serif;display:flex;min-height:100vh;align-items:center;justify-content:center;padding:16px}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:16px;padding:20px;width:100%;max-width:400px}
+h1{margin:0 0 4px;font-size:22px}p{color:var(--mu);font-size:14px;margin:4px 0 12px}
+input{width:100%;padding:12px;border:1px solid var(--bd);border-radius:10px;background:var(--bg);color:var(--tx);font:inherit;margin-bottom:10px}
+button{width:100%;background:var(--ac);color:#fff;border:0;border-radius:10px;padding:12px;font:inherit;font-weight:600;cursor:pointer}
+button.l{background:none;color:var(--ac);font-weight:500;padding:8px}
+#msg{min-height:22px;font-size:14px;margin:6px 0}.err{color:#e11d48}.ok{color:#0f9d58}.hide{display:none}
+</style></head><body>
+<div class="card">
+ <h1>🎓 EduConnect</h1>
+ <div id="auth">
+  <p id="sub">Connectez-vous pour continuer.</p>
+  <input id="name" class="hide" placeholder="Prénom ou pseudo" autocomplete="nickname">
+  <input id="email" type="email" placeholder="Adresse e-mail" autocomplete="email">
+  <input id="pw" type="password" placeholder="Mot de passe (6 caractères minimum)" autocomplete="current-password">
+  <label id="agree" class="hide" style="font-size:13px;display:none"><input type="checkbox" id="chk" style="width:auto;margin-right:6px">J’ai 15 ans ou plus, ou j’ai l’accord d’un parent ou de mon école, et j’accepte les règles d’utilisation.</label>
+  <div id="msg"></div>
+  <button id="go">Se connecter</button>
+  <button class="l" id="sw">Pas de compte ? Créer un compte</button>
+  <button class="l" id="rs">Mot de passe oublié ?</button>
+ </div>
+ <div id="home" class="hide">
+  <p id="who"></p><p id="ver"></p>
+  <p>✅ Connexion réussie. L’étape suivante ajoutera la base de données et les fonctions de l’application.</p>
+  <button id="out">Se déconnecter</button>
+ </div>
+</div>
+<script type="module">
+import {initializeApp} from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
+import {getAuth,createUserWithEmailAndPassword,signInWithEmailAndPassword,signOut,onAuthStateChanged,sendPasswordResetEmail,sendEmailVerification,updateProfile} from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
+
+/* Configuration du projet educonnect-f3a79 */
+const firebaseConfig = {
+  apiKey: "AIzaSyDFUJjqy6PVKrQ0akzYG3f8f8C2WHqiiV4",
+  authDomain: "educonnect-f3a79.firebaseapp.com",
+  projectId: "educonnect-f3a79",
+  storageBucket: "educonnect-f3a79.firebasestorage.app",
+  messagingSenderId: "995071946292",
+  appId: "1:995071946292:web:09f4fc7e7f3e4c0ec86461"
+};
+
+const auth = getAuth(initializeApp(firebaseConfig));
+const $ = id => document.getElementById(id);
+let signup = false;
+const say = (t, ok) => { $('msg').textContent = t; $('msg').className = ok ? 'ok' : 'err'; };
+const E = {
+  'auth/invalid-email':'Adresse e-mail invalide.','auth/missing-password':'Entrez un mot de passe.',
+  'auth/weak-password':'Mot de passe trop court (6 caractères minimum).','auth/email-already-in-use':'Cette adresse a déjà un compte.',
+  'auth/invalid-credential':'E-mail ou mot de passe incorrect.','auth/user-not-found':'Aucun compte avec cette adresse.',
+  'auth/too-many-requests':'Trop d’essais. Réessayez plus tard.','auth/network-request-failed':'Problème de connexion Internet.'
+};
+const fail = e => say(E[e.code] || 'Erreur : ' + (e.code || e.message));
+
+function mode(s) {
+  signup = s;
+  $('name').classList.toggle('hide', !s); $('agree').style.display = s ? 'block' : 'none';
+  $('go').textContent = s ? 'Créer mon compte' : 'Se connecter';
+  $('sw').textContent = s ? 'J’ai déjà un compte' : 'Pas de compte ? Créer un compte';
+  $('sub').textContent = s ? 'Créez votre compte EduConnect.' : 'Connectez-vous pour continuer.';
+  $('pw').autocomplete = s ? 'new-password' : 'current-password'; say('');
+}
+$('sw').onclick = () => mode(!signup);
+
+$('go').onclick = async () => {
+  const email = $('email').value.trim(), pw = $('pw').value;
+  try {
+    if (signup) {
+      if (!$('chk').checked) return say('Veuillez accepter les règles d’utilisation.');
+      const c = await createUserWithEmailAndPassword(auth, email, pw);
+      await updateProfile(c.user, {displayName: $('name').value.trim() || 'Utilisateur'});
+      await sendEmailVerification(c.user);
+    } else await signInWithEmailAndPassword(auth, email, pw);
+  } catch (e) { fail(e); }
+};
+$('rs').onclick = async () => {
+  const email = $('email').value.trim(); if (!email) return say('Entrez d’abord votre e-mail.');
+  try { await sendPasswordResetEmail(auth, email); say('E-mail de réinitialisation envoyé.', true); } catch (e) { fail(e); }
+};
+$('out').onclick = () => signOut(auth);
+
+onAuthStateChanged(auth, u => {
+  $('auth').classList.toggle('hide', !!u); $('home').classList.toggle('hide', !u);
+  if (u) { $('who').textContent = 'Bonjour ' + (u.displayName || u.email) + ' 👋'; $('ver').textContent = u.emailVerified ? '' : '📧 Un e-mail de confirmation vous a été envoyé : vérifiez votre boîte de réception.'; }
+});
+</script></body></html>

@@ -1,3 +1,15 @@
+(async()=>{for(const f of ['mod.js','p1.js','p2.js','lib1.js','lib2.js']){await new Promise(r=>{const s=document.createElement('script');s.src=f+'?v=3';s.onload=r;s.onerror=r;document.body.appendChild(s)})}})();
+/* ===== Modération ===== */
+function me(){return ls('uid')||''}
+let tt=null;function toast(m){const t=$('toast');t.textContent=m;t.style.display='block';clearTimeout(tt);tt=setTimeout(()=>t.style.display='none',3500)}
+function okText(t){if(/(connard|connasse|salope|putain|encul|nique ta|ntm|fdp)/i.test(t)){toast('⚠️ Message refusé : langage irrespectueux.');return false}
+ if(/(\d[\s.\-]?){8,}|\S+@\S+/.test(t)){toast('🔒 Pour votre sécurité, ne partagez pas de numéro de téléphone ni d’e-mail.');return false}return true}
+const K={chat:{a:()=>msgs,c:()=>ccol,r:()=>{ls('chat',msgs.slice(-200));renderChat()}},sts:{a:()=>sts,c:()=>scol,r:()=>{ls('sts',sts);renderSts()}},ideas:{a:()=>ideas,c:()=>col,r:()=>{ls('ideas',ideas);renderIdeas()}}};
+function mod(k,m){const d='data-k="'+k+'" data-i="'+esc(m.id)+'" style="cursor:pointer;margin-left:8px"';
+ return m.u&&m.u===me()?'<span '+d+' onclick="removeIt(this.dataset.k,this.dataset.i)" title="Supprimer">🗑</span>':'<span '+d+' onclick="report(this.dataset.k,this.dataset.i,this)" title="Signaler">⚑</span>'}
+function report(k,id,el){const o=K[k],it=o.a().find(x=>x.id===id);if(!it)return;const u=me();if((it.rep||[]).includes(u)){toast('Déjà signalé.');return}
+ it.rep=[...(it.rep||[]),u];if(o.c())o.c().doc(id).update({rep:it.rep}).catch(()=>{});else o.r();el.textContent='✔';toast('Merci, signalement envoyé. Après 3 signalements, le contenu est masqué.')}
+function removeIt(k,id){const o=K[k];if(o.c()){try{o.c().doc(id).delete().catch(()=>{})}catch(e){}}else{const a=o.a(),i=a.findIndex(x=>x.id===id);if(i>=0)a.splice(i,1);o.r()}}
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const TABS=[['ideas','💡','Idées'],['chat','💬','Groupes'],['ai','🤖','IA'],['plan','⏱️','Planning'],['search','🔎','Recherche'],['lib','📚','Biblio'],['conn','🔗','Connecter']];
@@ -51,7 +63,7 @@ function setConn(){const q=encodeURIComponent($('cn').value.trim());document.que
 function shareIt(){const t=$('cn').value.trim();if(!t)return;if(navigator.share)navigator.share({title:'EduConnect',text:t}).catch(()=>{});else copyIt()}
 function copyIt(){const t=$('cn').value;try{navigator.clipboard.writeText(t).then(()=>{$('cpb').textContent='✅ Copié';setTimeout(()=>$('cpb').textContent='📋 Copier',1500)})}catch(e){}}
 renderConn();
-/* ===== Profil ===== */
+ /* ===== Profil ===== */
 const INT=['Maths','Sciences','Langues','Technologie','IA','Santé','Business','Art','Sport'];
 let prof=ls('prof')||{};
 function applyTheme(){const t=prof.theme||'auto';if(t==='auto')document.documentElement.removeAttribute('data-theme');else document.documentElement.setAttribute('data-theme',t)}
@@ -93,17 +105,6 @@ renderSC();renderSts();
  const w=document.createElement('div');w.className='row';w.style.marginTop='6px';
  w.innerHTML=[['🌐 Web','https://www.google.com/search?q='],['🧠 Claude web','https://claude.ai/new?q='],['🔎 Perplexity','https://www.perplexity.ai/search?q=']].map(([n,u])=>'<a class="wl" data-u="'+u+'" href="'+u.split('?')[0]+'" target="_blank" rel="noopener" style="text-decoration:none"><button class="s" style="width:100%;padding:8px 4px;font-size:13px">'+n+'</button></a>').join('');bar.appendChild(w);
  window.upd2=()=>{const q=encodeURIComponent($('q').value.trim());document.querySelectorAll('.wl').forEach(a=>{a.href=q?a.dataset.u+q:a.dataset.u.split('?')[0].replace('/search','')})};$('q').addEventListener('input',upd2);upd2()})();
-/* ===== Modération ===== */
-function me(){return ls('uid')||''}
-let tt=null;function toast(m){const t=$('toast');t.textContent=m;t.style.display='block';clearTimeout(tt);tt=setTimeout(()=>t.style.display='none',3500)}
-function okText(t){if(/(connard|connasse|salope|putain|encul|nique ta|ntm|fdp)/i.test(t)){toast('⚠️ Message refusé : langage irrespectueux.');return false}
- if(/(\d[\s.\-]?){8,}|\S+@\S+/.test(t)){toast('🔒 Pour votre sécurité, ne partagez pas de numéro de téléphone ni d’e-mail.');return false}return true}
-const K={chat:{a:()=>msgs,c:()=>ccol,r:()=>{ls('chat',msgs.slice(-200));renderChat()}},sts:{a:()=>sts,c:()=>scol,r:()=>{ls('sts',sts);renderSts()}},ideas:{a:()=>ideas,c:()=>col,r:()=>{ls('ideas',ideas);renderIdeas()}}};
-function mod(k,m){const d='data-k="'+k+'" data-i="'+esc(m.id)+'" style="cursor:pointer;margin-left:8px"';
- return m.u&&m.u===me()?'<span '+d+' onclick="removeIt(this.dataset.k,this.dataset.i)" title="Supprimer">🗑</span>':'<span '+d+' onclick="report(this.dataset.k,this.dataset.i,this)" title="Signaler">⚑</span>'}
-function report(k,id,el){const o=K[k],it=o.a().find(x=>x.id===id);if(!it)return;const u=me();if((it.rep||[]).includes(u)){toast('Déjà signalé.');return}
- it.rep=[...(it.rep||[]),u];if(o.c())o.c().doc(id).update({rep:it.rep}).catch(()=>{});else o.r();el.textContent='✔';toast('Merci, signalement envoyé. Après 3 signalements, le contenu est masqué.')}
-function removeIt(k,id){const o=K[k];if(o.c()){try{o.c().doc(id).delete().catch(()=>{})}catch(e){}}else{const a=o.a(),i=a.findIndex(x=>x.id===id);if(i>=0)a.splice(i,1);o.r()}}
 function newGroup(){const n=$('ng').value.trim().slice(0,24);if(!n)return;cur=n;$('ng').value='';renderChat()}
 renderChat();
 (async()=>{try{const db=await claude.use('db');if(!db)return;ccol=db.collection('chat');ccol.onSnapshot(s=>{cshared=true;msgs=[];s.forEach(d=>msgs.push(d.data()));renderChat()},()=>{ccol=null})}catch(e){ccol=null}})();
@@ -124,4 +125,81 @@ const LIB=[
 ['Organisation','Matrice d’Eisenhower','Classez vos tâches : urgent + important (faire), important (planifier), urgent (déléguer), ni l’un ni l’autre (éliminer).'],
 ['Organisation','Planifier sa semaine','Le dimanche, listez vos échéances, répartissez les révisions par jour et gardez du temps libre pour les imprévus.'],
 ['Ressources','Khan Academy','Cours gratuits en maths, sciences et plus, avec exercices.','https://fr.khanacademy.org'],
-['Resso
+['Ressources','Lumni','Contenus éducatifs gratuits pour tous les niveaux scolaires.','https://www.lumni.fr'],
+['Ressources','OpenClassrooms','Cours en ligne gratuits en français, notamment en programmation.','https://openclassrooms.com'],
+['Ressources','Wikipédia','Bon point de départ pour découvrir un sujet. Vérifiez ensuite via les sources en bas de page.','https://fr.wikipedia.org'],
+['Ressources','Google Scholar','Recherche d’articles scientifiques et académiques.','https://scholar.google.com'],
+['Maths','Pourcentages','Pour augmenter de 20 % : multipliez par 1,2. Pour diminuer de 20 % : multipliez par 0,8.'],
+['Maths','Équation du 1er degré','Isolez x : ce que vous faites d’un côté, faites-le de l’autre. Ex. : 2x + 3 = 11 donne 2x = 8, donc x = 4.'],
+['Maths','Théorème de Pythagore','Dans un triangle rectangle : a² + b² = c², où c est l’hypoténuse (le côté en face de l’angle droit).'],
+['Maths','Probabilités','Probabilité = cas favorables ÷ cas possibles. Un dé à 6 faces : la chance d’obtenir un 4 est 1/6.'],
+['Français','Conjugaison : accord du participe passé','Avec « avoir », on accorde seulement si le complément d’objet direct est placé avant le verbe. Avec « être », on accorde avec le sujet.'],
+['Français','Structure d’une dissertation','Introduction, thèse, antithèse, synthèse, conclusion. Chaque partie : idée, argument, exemple.'],
+['Français','Enrichir son vocabulaire','Lisez chaque jour, notez 3 mots nouveaux, réutilisez-les à l’oral et à l’écrit dans la journée.'],
+['Sciences','Méthode scientifique','Observer, poser une question, formuler une hypothèse, expérimenter, analyser, conclure, puis partager et vérifier.'],
+['Sciences','Photosynthèse','Les plantes transforment lumière, eau et CO₂ en sucres et en oxygène grâce à la chlorophylle.'],
+['Sciences','Changement climatique','Les gaz à effet de serre retiennent la chaleur. Les solutions : énergies renouvelables, efficacité énergétique, reforestation, sobriété.'],
+['Culture générale','Lire l’actualité intelligemment','Croisez au moins 3 sources de natures différentes, distinguez faits et opinions, regardez la date.'],
+['Culture générale','Histoire : comprendre les causes','Pour tout événement, cherchez les causes à long terme, les déclencheurs, les acteurs et les conséquences.'],
+['Culture générale','Géographie et enjeux','Population, ressources, migrations, urbanisation : quatre clés pour comprendre le monde actuel.'],
+['Recherche approfondie','Faire une revue de littérature','Définissez la question, cherchez sur Google Scholar, lisez titres et résumés, classez par thème, notez les références.'],
+['Recherche approfondie','Lire un article scientifique','Lisez dans l’ordre : titre, résumé, conclusion, figures, puis méthode. Repérez limites et conflits d’intérêts.'],
+['Recherche approfondie','Zotero','Logiciel gratuit pour collecter, organiser et citer vos sources automatiquement.','https://www.zotero.org'],
+['Recherche approfondie','Données ouvertes','Ourworldindata.org propose des graphiques fiables sur la santé, l’énergie, l’éducation et le climat.','https://ourworldindata.org'],
+['Futur','Intelligence artificielle : tendances','L’IA devient un assistant dans l’étude, la santé, le droit et la création. Tendances : agents autonomes, outils multimodaux, personnalisation.'],
+['Futur','Compétences de demain','Esprit critique, créativité, communication, apprentissage continu, culture numérique et collaboration avec l’IA.'],
+['Futur','Technologie : évolutions à suivre','Énergies propres, robotique, biotechnologies, informatique quantique, villes connectées. Les rythmes réels sont incertains.'],
+['Futur','La Terre dans 2 à 10 ans','Scénarios possibles, pas des certitudes : plus de renouvelables, mobilité électrique, climat plus extrême, adaptation des villes et de l’agriculture.'],
+['Futur','Métiers émergents','Data, cybersécurité, énergies vertes, santé numérique, IA responsable. Se former en continu devient la norme.'],
+['Médecine','Médecine humaine : bases','Anatomie, physiologie, pathologie, pharmacologie. Pour étudier : schémas, cas cliniques et répétition espacée. Ce contenu est éducatif et ne remplace pas un médecin.'],
+['Médecine','Médecine vétérinaire','Étudie la santé des animaux de compagnie, d’élevage et sauvages. Elle protège aussi l’humain via la surveillance des maladies transmissibles.'],
+['Médecine','Santé publique','Prévention, vaccination, hygiène, accès aux soins et surveillance des épidémies : améliorer la santé de toute une population.'],
+['Médecine','Une seule santé (One Health)','Santé humaine, animale et environnementale sont liées. Elles se traitent ensemble.'],
+['Médecine','Premiers secours : réflexes','Protéger, alerter les secours, secourir. Apprenez les gestes avec la Croix-Rouge ou une formation PSC1.'],
+['Business','Modèle économique','Qui sont vos clients, quel problème résolvez-vous, comment gagnez-vous de l’argent ? Le Business Model Canvas aide à le structurer.'],
+['Business','Marketing de base','Connaître sa cible, proposer une valeur claire, choisir les bons canaux, mesurer les résultats.'],
+['Business','Négociation','Préparez votre objectif et votre limite, écoutez, cherchez des solutions gagnant-gagnant.']
+];
+LIB.push(...[
+['Investissement','Bases de l’investissement','Épargne de précaution d’abord. Diversifiez, investissez sur la durée, comprenez les risques et les frais. Info éducative, pas un conseil financier.'],
+['Investissement','Intérêts composés','Les gains génèrent eux-mêmes des gains. Plus on commence tôt, plus l’effet est important.'],
+['Investissement','Budget 50/30/20','Idée simple : 50 % besoins, 30 % envies, 20 % épargne ou remboursement de dettes. À adapter à votre situation.'],
+['Entrepreneuriat','De l’idée au projet','Testez le problème auprès de vrais clients, créez un prototype simple, apprenez vite, puis améliorez (MVP).'],
+['Entrepreneuriat','Business plan simple','Problème, solution, marché, concurrence, financement, équipe, plan d’action sur 12 mois.'],
+['Entrepreneuriat','Résilience','Échouer fait partie du chemin. Analysez, ajustez, recommencez avec de meilleures informations.'],
+['Développement personnel','Habitudes','Commencez petit : 2 minutes par jour. Associez la nouvelle habitude à une routine existante.'],
+['Développement personnel','Confiance en soi','Fixez des petits objectifs, célébrez les progrès, apprenez de vos erreurs, entourez-vous de personnes bienveillantes.'],
+['Développement personnel','Parler en public','Préparez 3 idées clés, entraînez-vous à voix haute, respirez lentement, regardez votre public.'],
+['Développement personnel','Objectifs SMART','Spécifique, Mesurable, Atteignable, Réaliste, Temporel. Ex. : lire 10 pages par jour pendant 30 jours.'],
+['Conseils','Orientation','Listez vos intérêts, vos forces et les métiers qui vous attirent. Rencontrez des professionnels et testez avec un stage.'],
+['Conseils','Communiquer avec ses professeurs','Posez des questions précises, montrez ce que vous avez déjà essayé, demandez des conseils de progression.'],
+['Détente','Quiz culture G : le saviez-vous ?','Le miel ne périme presque pas. Les pieuvres ont trois cœurs. Cliquez sur « Demander à l’IA » pour un mini-quiz !'],
+['Détente','Jeux pour le cerveau','Sudoku, échecs, énigmes logiques, mots croisés : excellents pour la concentration et le raisonnement.'],
+['Détente','Pause active','Marchez 5 minutes, étirez-vous, buvez de l’eau, regardez au loin pour reposer les yeux.'],
+['Livres','Google Books','Recherchez dans des millions de livres : extraits, aperçus et parfois lecture complète gratuite.','https://books.google.com'],
+['Livres','Google Scholar','Articles scientifiques, thèses et livres académiques. Utile pour citer des sources fiables.','https://scholar.google.com'],
+['Recherche approfondie','Google Scholar','Recherchez des articles académiques, voyez qui les a cités et créez des alertes sur un sujet.','https://scholar.google.com'],
+['Recherche approfondie','Google Books','Pour trouver quels livres parlent de votre sujet et lire des extraits.','https://books.google.com'],
+['Livres','Gallica (BnF)','Bibliothèque numérique de la BnF : livres anciens, revues et documents en accès libre.','https://gallica.bnf.fr'],
+['Livres','Wikisource','Textes littéraires du domaine public, gratuits et lisibles en ligne.','https://fr.wikisource.org'],
+['Livres','Project Gutenberg','Plus de 70 000 livres gratuits du domaine public, en plusieurs langues.','https://www.gutenberg.org'],
+['Livres','Open Library','Catalogue de livres à emprunter numériquement ou à rechercher.','https://openlibrary.org'],
+['Livres','Internet Archive','Livres, revues et documents numérisés, consultables ou empruntables.','https://archive.org'],
+['Livres','OpenStax','Manuels universitaires gratuits en sciences, maths, économie (surtout en anglais).','https://openstax.org'],
+['Livres','Cairn.info','Revues et livres de sciences humaines et sociales (une partie en accès libre).','https://www.cairn.info'],
+['Livres','OAPEN / DOAB','Livres académiques en accès libre.','https://www.oapen.org'],
+['Livres','Livre : Atomic Habits (James Clear)','Habitudes et développement personnel.','https://openlibrary.org/search?q=Atomic%20Habits%20James%20Clear'],
+['Livres','Livre : Sapiens (Yuval Noah Harari)','Histoire de l’humanité et culture générale.','https://openlibrary.org/search?q=Sapiens%20Harari'],
+['Livres','Livre : Père riche, père pauvre (Robert Kiyosaki)','Introduction accessible à l’argent et à l’investissement.','https://openlibrary.org/search?q=Rich%20Dad%20Poor%20Dad'],
+['Livres','Livre : The Lean Startup (Eric Ries)','Lancer un projet vite, tester et apprendre.','https://openlibrary.org/search?q=The%20Lean%20Startup%20Eric%20Ries'],
+['Livres','Livre : Thinking, Fast and Slow (Daniel Kahneman)','Comprendre comment nous pensons et décidons.','https://openlibrary.org/search?q=Thinking%20Fast%20and%20Slow'],
+['Livres','Livre : Life 3.0 (Max Tegmark)','Réflexion sur l’intelligence artificielle et notre avenir.','https://openlibrary.org/search?q=Life%203.0%20Tegmark'],
+['Livres','Livre : L’investisseur intelligent (Benjamin Graham)','Classique de l’investissement à long terme.','https://openlibrary.org/search?q=The%20Intelligent%20Investor'],
+['Livres','Livre : Le Petit Prince (Antoine de Saint-Exupéry)','Classique littéraire à lire à tout âge.','https://openlibrary.org/search?q=Le%20Petit%20Prince']]);
+let cat='Tout';
+function renderLib(){const cs=['Tout',...new Set(LIB.map(x=>x[0]))];$('cats').innerHTML=cs.map(c=>`<button class="${c===cat?'':'s'}" onclick="cat='${c}';renderLib()">${c}</button>`).join('');
+ const q=$('ls').value.toLowerCase();
+ $('lib').innerHTML=LIB.filter(x=>(cat==='Tout'||x[0]===cat)&&(x[1]+x[2]).toLowerCase().includes(q)).map(x=>`<div class="card"><span class="tag">${x[0]}</span><h3 style="margin:6px 0 4px">${esc(x[1])}</h3><div>${esc(x[2])}</div>${x[3]?`<p><a href="${x[3]}" target="_blank" rel="noopener">Ouvrir le lien ↗</a></p>`:''}<button class="s" style="margin-top:8px" onclick="askAbout('${esc(x[1]).replace(/'/g,'')}')">Demander à l’IA</button></div>`).join('')||'<p class="mu">Aucun résultat.</p>'}
+function askAbout(t){show('ai');ask('Explique-moi en détail avec un exemple : '+t)}
+renderLib();
+ 

@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="fr"><head><meta charset="utf-8"><title>EduConnect</title>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="manifest" href="manifest.json"><meta name="theme-color" content="#6366f1"><link rel="icon" href="icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="icon.svg"><meta name="apple-mobile-web-app-capable" content="yes">
 <style>
 :root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);--bg:#f6f7fb;--card:#fff;--tx:#1d2433;--mu:#667085;--ac:#4f46e5;--ac2:#e0e7ff;--bd:#e4e7ee}
 @media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#12141c;--card:#1c1f2b;--tx:#eef0f6;--mu:#9aa3b5;--ac:#818cf8;--ac2:#2a2d4a;--bd:#2c3040}}
@@ -109,5 +110,6 @@ body.out header,body.out main,body.out nav{display:none}body:not(.out) #gate{dis
 </main>
 <div id="toast" style="position:fixed;left:16px;right:16px;bottom:88px;background:var(--tx);color:var(--bg);padding:10px 14px;border-radius:12px;display:none;z-index:9;text-align:center"></div>
 <nav id="nav"></nav>
-<script type="module" src="auth.js"></script></body></html>
-                   
+<script type="module" src="auth.js"></script>
+<script>if("serviceWorker" in navigator)addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}))</script></body></html>
+ 

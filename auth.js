@@ -33,7 +33,7 @@ onAuthStateChanged(auth,async u=>{
  let prof={};try{prof=JSON.parse(localStorage.getItem('prof')||'{}')}catch(e){}
  try{const d=await getDoc(doc(db,'users',u.uid));if(d.exists()){prof.name=d.data().name||prof.name;prof.role=d.data().role||prof.role}}catch(e){}
  prof.name=prof.name||u.displayName||'';localStorage.setItem('prof',JSON.stringify(prof));localStorage.setItem('nm',JSON.stringify(prof.name));
+ window.isAdmin=false;try{const ad=await getDoc(doc(db,'admins',u.uid));window.isAdmin=ad.exists()}catch(e){}
  document.body.classList.remove('out');
  if(!started){started=true;const sc=document.createElement('script');sc.src='app.js';document.body.appendChild(sc)}
 });
-                            

@@ -32,11 +32,12 @@ body.out header,body.out main,body.out nav{display:none}body:not(.out) #gate{dis
  <select id="grole" class="hide"><option>Élève</option><option>Étudiant</option><option>Professeur</option></select>
  <input id="gemail" type="email" placeholder="Adresse e-mail" autocomplete="email">
  <input id="gpw" type="password" placeholder="Mot de passe (6 caractères minimum)" autocomplete="current-password">
- <label id="gagree" style="display:none;font-size:13px;margin-bottom:8px"><input type="checkbox" id="gchk" style="width:auto;margin-right:6px">J’ai 15 ans ou plus, ou j’ai l’accord d’un parent ou de mon école, et j’accepte les règles d’utilisation.</label>
+ <label id="gagree" style="display:none;font-size:13px;margin-bottom:8px"><input type="checkbox" id="gchk" style="width:auto;margin-right:6px">J’ai 15 ans ou plus, ou j’ai l’accord d’un parent ou de mon école, et j’accepte les <a href="confidentialite.html" target="_blank" rel="noopener" style="color:var(--ac)">règles d’utilisation et la politique de confidentialité</a>.</label>
  <div id="gmsg" style="min-height:22px;font-size:14px;margin:6px 0;color:#e11d48"></div>
  <button id="ggo">Se connecter</button>
  <button class="x" id="gsw" style="width:100%">Pas de compte ? Créer un compte</button>
  <button class="x" id="grs" style="width:100%">Mot de passe oublié ?</button>
+ <p class="mu" style="text-align:center;margin:8px 0 0"><a href="confidentialite.html" target="_blank" rel="noopener" style="color:var(--ac)">Confidentialité et règles</a></p>
 </div></div>
 <header style="position:relative"><button class="x" onclick="show('set')" style="position:absolute;right:12px;top:14px;font-size:24px" aria-label="Paramètres">⚙️</button><h1>🎓 EduConnect</h1><p>Rechercher, apprendre, se divertir, entreprendre</p></header>
 <main>
@@ -109,4 +110,3 @@ body.out header,body.out main,body.out nav{display:none}body:not(.out) #gate{dis
 <div id="toast" style="position:fixed;left:16px;right:16px;bottom:88px;background:var(--tx);color:var(--bg);padding:10px 14px;border-radius:12px;display:none;z-index:9;text-align:center"></div>
 <nav id="nav"></nav>
 <script type="module" src="auth.js"></script></body></html>
- 

@@ -1,6 +1,6 @@
 import {initializeApp} from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
-import {getAuth,createUserWithEmailAndPassword,signInWithEmailAndPassword,signOut,onAuthStateChanged,sendPasswordResetEmail,sendEmailVerification,updateProfile} from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
-import {getFirestore,collection,doc,setDoc,getDoc,updateDoc,deleteDoc,onSnapshot,query,orderBy,limit} from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
+import {getAuth,createUserWithEmailAndPassword,signInWithEmailAndPassword,signOut,onAuthStateChanged,sendPasswordResetEmail,sendEmailVerification,updateProfile,deleteUser,reauthenticateWithCredential,EmailAuthProvider} from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
+import {getFirestore,collection,doc,setDoc,getDoc,updateDoc,deleteDoc,onSnapshot,query,orderBy,limit,getDocs,where} from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
 const firebaseConfig={apiKey:"AIzaSyDFUJjqy6PVKrQ0akzYG3f8f8C2WHqiiV4",authDomain:"educonnect-f3a79.firebaseapp.com",projectId:"educonnect-f3a79",storageBucket:"educonnect-f3a79.firebasestorage.app",messagingSenderId:"995071946292",appId:"1:995071946292:web:09f4fc7e7f3e4c0ec86461"};
 const app=initializeApp(firebaseConfig),auth=getAuth(app),db=getFirestore(app);
 const g=id=>document.getElementById(id);let signup=false,started=false;
@@ -22,6 +22,13 @@ g('ggo').onclick=async()=>{const email=g('gemail').value.trim(),pw=g('gpw').valu
  }else await signInWithEmailAndPassword(auth,email,pw)}catch(e){fail(e)}};
 g('grs').onclick=async()=>{const email=g('gemail').value.trim();if(!email)return say('Entrez d’abord votre e-mail.');
  try{await sendPasswordResetEmail(auth,email);say('E-mail de réinitialisation envoyé.',true)}catch(e){fail(e)}};
+window.deleteAccount=async pw=>{const u=auth.currentUser;if(!u)throw{code:'auth/no-user'};
+ await reauthenticateWithCredential(u,EmailAuthProvider.credential(u.email,pw));
+ let bad=0;
+ for(const c of ['ideas','chat','status','channels','posts']){try{const s=await getDocs(query(collection(db,c),where('u','==',u.uid)));await Promise.all(s.docs.map(d=>deleteDoc(d.ref)))}catch(e){bad++}}
+ try{await deleteDoc(doc(db,'users',u.uid))}catch(e){bad++}
+ if(bad)throw{code:'data-delete-failed'};
+ await deleteUser(u);try{localStorage.clear()}catch(e){}location.reload()};
 window.logout=async()=>{await signOut(auth);location.reload()};
 window.saveUser=p=>{const u=auth.currentUser;if(u&&p.role)setDoc(doc(db,'users',u.uid),{name:p.name||u.displayName||'',role:p.role}).catch(()=>{})};
 const mkCol=name=>({doc:id=>({set:o=>setDoc(doc(db,name,id),o),update:o=>updateDoc(doc(db,name,id),o),delete:()=>deleteDoc(doc(db,name,id))}),
@@ -37,3 +44,4 @@ onAuthStateChanged(auth,async u=>{
  document.body.classList.remove('out');
  if(!started){started=true;const sc=document.createElement('script');sc.src='app.js';document.body.appendChild(sc)}
 });
+                                          

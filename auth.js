@@ -48,3 +48,4 @@ onAuthStateChanged(auth,async u=>{
  document.body.classList.remove('out');
  if(!started){started=true;const sc=document.createElement('script');sc.src='app.js';document.body.appendChild(sc)}
 });
+                           

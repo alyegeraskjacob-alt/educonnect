@@ -27,11 +27,13 @@ window.deleteAccount=async pw=>{const u=auth.currentUser;if(!u)throw{code:'auth/
  await(window.isGoogleUser?reauthenticateWithPopup(u,new GoogleAuthProvider()):reauthenticateWithCredential(u,EmailAuthProvider.credential(u.email,pw)));
  let bad=0;
  for(const c of ['ideas','chat','status','channels','posts']){try{const s=await getDocs(query(collection(db,c),where('u','==',u.uid)));await Promise.all(s.docs.map(d=>deleteDoc(d.ref)))}catch(e){bad++}}
+ try{await deleteDoc(doc(db,'memory',u.uid))}catch(e){}
  try{await deleteDoc(doc(db,'users',u.uid))}catch(e){bad++}
  if(bad)throw{code:'data-delete-failed'};
  await deleteUser(u);try{localStorage.clear()}catch(e){}location.reload()};
 setPersistence(auth,browserLocalPersistence).catch(()=>{});getRedirectResult(auth).catch(()=>{});
 g('ggoogle').onclick=async()=>{const p=new GoogleAuthProvider();try{await signInWithPopup(auth,p)}catch(e){if(['auth/popup-blocked','auth/operation-not-supported-in-this-environment'].includes(e.code)){try{await signInWithRedirect(auth,p)}catch(x){fail(x)}}else if(e.code!=='auth/popup-closed-by-user'&&e.code!=='auth/cancelled-popup-request')fail(e)}};
+window.cloudMem={load:async()=>{const u=auth.currentUser;if(!u)return null;const d=await getDoc(doc(db,'memory',u.uid));return d.exists()?d.data():null},save:o=>{const u=auth.currentUser;return u?setDoc(doc(db,'memory',u.uid),o):Promise.resolve()}};
 window.logout=async()=>{await signOut(auth);location.reload()};
 window.saveUser=p=>{const u=auth.currentUser;if(u&&p.role)setDoc(doc(db,'users',u.uid),{name:p.name||u.displayName||'',role:p.role}).catch(()=>{})};
 const mkCol=name=>({doc:id=>({set:o=>setDoc(doc(db,name,id),o),update:o=>updateDoc(doc(db,name,id),o),delete:()=>deleteDoc(doc(db,name,id))}),

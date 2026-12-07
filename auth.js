@@ -1,8 +1,9 @@
 import {initializeApp} from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
 import {getAuth,createUserWithEmailAndPassword,signInWithEmailAndPassword,signOut,onAuthStateChanged,sendPasswordResetEmail,sendEmailVerification,updateProfile,deleteUser,reauthenticateWithCredential,EmailAuthProvider,GoogleAuthProvider,signInWithPopup,signInWithRedirect,getRedirectResult,reauthenticateWithPopup,setPersistence,browserLocalPersistence} from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
-import {getFirestore,collection,doc,setDoc,getDoc,updateDoc,deleteDoc,onSnapshot,query,orderBy,limit,getDocs,where} from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
+import {getFirestore,initializeFirestore,persistentLocalCache,persistentMultipleTabManager,collection,doc,setDoc,getDoc,updateDoc,deleteDoc,onSnapshot,query,orderBy,limit,getDocs,where} from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
 const firebaseConfig={apiKey:"AIzaSyDFUJjqy6PVKrQ0akzYG3f8f8C2WHqiiV4",authDomain:"educonnect-f3a79.firebaseapp.com",projectId:"educonnect-f3a79",storageBucket:"educonnect-f3a79.firebasestorage.app",messagingSenderId:"995071946292",appId:"1:995071946292:web:09f4fc7e7f3e4c0ec86461"};
-const app=initializeApp(firebaseConfig),auth=getAuth(app),db=getFirestore(app);
+const app=initializeApp(firebaseConfig),auth=getAuth(app);
+let db;try{db=initializeFirestore(app,{localCache:persistentLocalCache({tabManager:persistentMultipleTabManager()})})}catch(e){db=getFirestore(app)}
 const g=id=>document.getElementById(id);let signup=false,started=false;
 const say=(t,ok)=>{g('gmsg').textContent=t;g('gmsg').style.color=ok?'#0f9d58':'#e11d48'};
 const E={'auth/invalid-email':'Adresse e-mail invalide.','auth/missing-password':'Entrez un mot de passe.','auth/weak-password':'Mot de passe trop court (6 caractères minimum).','auth/email-already-in-use':'Cette adresse a déjà un compte.','auth/invalid-credential':'E-mail ou mot de passe incorrect.','auth/user-not-found':'Aucun compte avec cette adresse.','auth/too-many-requests':'Trop d’essais. Réessayez plus tard.','auth/network-request-failed':'Problème de connexion Internet.'};
@@ -48,4 +49,4 @@ onAuthStateChanged(auth,async u=>{
  document.body.classList.remove('out');
  if(!started){started=true;const sc=document.createElement('script');sc.src='app.js';document.body.appendChild(sc)}
 });
-                           
+ 

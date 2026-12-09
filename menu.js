@@ -1,7 +1,7 @@
 /* ===== Navigation style chat : menu ☰ à la place de la barre d'onglets ===== */
 (function(){
 const st=document.createElement('style');
-st.textContent='nav{display:none!important}body{padding-bottom:16px!important}'+
+st.textContent='nav{display:none!important}body{padding-bottom:16px!important}header p{display:none!important}header{padding-top:16px!important;padding-bottom:16px!important}'+
 '#gbar{bottom:calc(14px + env(safe-area-inset-bottom,0px))!important}#aibar{bottom:calc(10px + env(safe-area-inset-bottom,0px))!important;border-radius:22px!important}#toast{bottom:90px!important}'+
 'header{padding-left:64px!important}#mbtn{position:absolute;left:14px;top:50%;transform:translateY(-50%);width:42px;height:42px;border-radius:50%;padding:0;margin:0;background:rgba(255,255,255,.2);color:#fff;font-size:22px;box-shadow:none}'+
 '#mov{position:fixed;inset:0;z-index:40;background:rgba(0,0,0,.45);opacity:0;pointer-events:none;transition:opacity .2s}#mov.open{opacity:1;pointer-events:auto}'+
@@ -30,4 +30,4 @@ const origShow=window.show;
 window.show=function(t){origShow(t);cur=t;const h=document.querySelector('header p');window.scrollTo(0,0)};
 const lt=ls('lastTab');if(!lt||!document.getElementById('t-'+lt))window.show('ai');else cur=lt;
 })();
-                                                                                                
+  

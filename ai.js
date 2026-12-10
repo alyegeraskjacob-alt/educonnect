@@ -28,12 +28,25 @@ const bot=h=>{const d=document.createElement('div');d.className='ab2';d.innerHTM
 const me=t=>{const d=document.createElement('div');d.className='ab';d.textContent=t;$('chat').appendChild(d)};
 const down=()=>window.scrollTo(0,document.body.scrollHeight);
 function fresh(){$('chat').innerHTML='';$('ahero').classList.remove('hide');window.scrollTo(0,0)}
-function go(){const t=q().value.trim();if(!t)return;q().value='';grow();
- if(!$('ahero').classList.contains('hide')){$('ahero').classList.add('hide');const n=document.createElement('button');n.id='anew';n.className='s';n.textContent='＋ Nouvelle discussion';n.onclick=()=>{n.remove();fresh()};$('chat').appendChild(n)}
+const AI_URL='https://educonnect-ai.vasil40469.workers.dev/chat';
+const hist=[];
+const links=e=>'<div class="al">'+[['ChatGPT','https://chatgpt.com/?q='],['Claude','https://claude.ai/new?q='],['Perplexity','https://www.perplexity.ai/search?q='],['Google','https://www.google.com/search?q=']].map(([n,u])=>'<a href="'+u+e+'" target="_blank" rel="noopener"><button class="s">'+n+' ↗</button></a>').join('')+'</div>';
+async function go(){const t=q().value.trim();if(!t)return;if(typeof okText==='function'&&!okText(t))return;q().value='';grow();
+ if(!$('ahero').classList.contains('hide')){$('ahero').classList.add('hide');const n=document.createElement('button');n.id='anew';n.className='s';n.textContent='＋ Nouvelle discussion';n.onclick=()=>{n.remove();hist.length=0;fresh()};$('chat').appendChild(n)}
  me(t);const e=encodeURIComponent(t);
- bot('L’assistant intégré n’est pas encore connecté. Envoyez votre question à l’un de ces assistants :<div class="al">'+[['ChatGPT','https://chatgpt.com/?q='],['Claude','https://claude.ai/new?q='],['Perplexity','https://www.perplexity.ai/search?q='],['Google','https://www.google.com/search?q=']].map(([n,u])=>'<a href="'+u+e+'" target="_blank" rel="noopener"><button class="s">'+n+' ↗</button></a>').join('')+'</div>');down()}
+ const d=document.createElement('div');d.className='ab2';d.textContent='Réflexion…';$('chat').appendChild(d);down();
+ let reply=null,err='',pushed=false;
+ try{const tok=window.getToken?await window.getToken():null;if(!tok)throw new Error('auth');
+  hist.push({role:'user',content:t});pushed=true;
+  const r=await fetch(AI_URL,{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+tok},body:JSON.stringify({messages:hist.slice(-8)})});
+  const j=await r.json().catch(()=>({}));
+  if(r.ok&&j.reply)reply=j.reply;else err=j.error||('http'+r.status)}catch(x){err='net'}
+ if(reply){hist.push({role:'assistant',content:reply});d.innerHTML=esc(reply).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').replace(/\n/g,'<br>')+'<p class="mu" style="margin:10px 0 0">Réponse générée par une IA : vérifiez les informations importantes.</p>'}
+ else{if(pushed)hist.pop();d.innerHTML=(err==='limit'?'Vous avez posé beaucoup de questions : réessayez dans une heure.':err==='unavailable'?'L’IA gratuite a atteint sa limite du jour.':'L’assistant intégré n’est pas disponible pour le moment.')+' Envoyez votre question à un autre assistant :'+links(e)}
+ down()}
 $('asd').onclick=go;
 q().addEventListener('keydown',ev=>{if(ev.key==='Enter'&&!ev.shiftKey&&!('ontouchstart' in window)){ev.preventDefault();go()}});
 const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
 if(SR){$('amic').classList.remove('hide');$('amic').onclick=()=>{try{const r=new SR();r.lang='fr-FR';r.onresult=ev=>{q().value+=(ev.results[0][0].transcript+' ');grow()};r.start()}catch(x){}}}
 })();
+  

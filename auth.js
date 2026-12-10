@@ -34,6 +34,7 @@ window.deleteAccount=async pw=>{const u=auth.currentUser;if(!u)throw{code:'auth/
 setPersistence(auth,browserLocalPersistence).catch(()=>{});getRedirectResult(auth).catch(()=>{});
 g('ggoogle').onclick=async()=>{const p=new GoogleAuthProvider();try{await signInWithPopup(auth,p)}catch(e){if(['auth/popup-blocked','auth/operation-not-supported-in-this-environment'].includes(e.code)){try{await signInWithRedirect(auth,p)}catch(x){fail(x)}}else if(e.code!=='auth/popup-closed-by-user'&&e.code!=='auth/cancelled-popup-request')fail(e)}};
 window.cloudMem={load:async()=>{const u=auth.currentUser;if(!u)return null;const d=await getDoc(doc(db,'memory',u.uid));return d.exists()?d.data():null},save:o=>{const u=auth.currentUser;return u?setDoc(doc(db,'memory',u.uid),o):Promise.resolve()}};
+window.getToken=()=>auth.currentUser?auth.currentUser.getIdToken():Promise.resolve(null);
 window.logout=async()=>{await signOut(auth);location.reload()};
 window.saveUser=p=>{const u=auth.currentUser;if(u&&p.role)setDoc(doc(db,'users',u.uid),{name:p.name||u.displayName||'',role:p.role}).catch(()=>{})};
 const mkCol=name=>({doc:id=>({set:o=>setDoc(doc(db,name,id),o),update:o=>updateDoc(doc(db,name,id),o),delete:()=>deleteDoc(doc(db,name,id))}),
@@ -51,4 +52,3 @@ onAuthStateChanged(auth,async u=>{
  document.body.classList.remove('out');
  if(!started){started=true;const sc=document.createElement('script');sc.src='app.js';document.body.appendChild(sc)}
 });
- 
